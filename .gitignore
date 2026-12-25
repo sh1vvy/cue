@@ -1,0 +1,4 @@
+build/
+build-testing/
+dist/
+.DS_Store
