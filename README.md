@@ -19,6 +19,7 @@ Play anything in TIDAL from your Mac's menu bar. Type a song, an artist, an albu
 | `surprise me` | Picks for you |
 | `queue thriller` | Adds it as the next song |
 | `pause`, `skip` | Controls playback |
+| `repeat this song`, `repeat off` | Controls repeat. There is a button for it too |
 
 **⌥⇧Space** opens Cue from anywhere. **Return** plays, **⌘Return** plays next, **⌘,** opens Settings.
 

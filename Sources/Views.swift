@@ -179,6 +179,7 @@ struct RowView: View {
 struct NowView: View {
     let now: NowPlaying
     @ObservedObject var model: Model
+    private var mode: Repeat { now.repeat ?? .off }
     var body: some View {
         HStack(spacing: 12) {
             Art(url: now.art, size: 52, round: false).id(now.art).transition(.scale(scale: 0.85).combined(with: .opacity))
@@ -188,16 +189,19 @@ struct NowView: View {
             }
             .contentTransition(.opacity)
             Spacer(minLength: 4)
-            HStack(spacing: 2) {
+            HStack(spacing: 0) {
                 button("backward.fill", "Previous", 13) { model.tap("previous") }
                 button(now.playing ? "pause.fill" : "play.fill", now.playing ? "Pause" : "Play", 18) { model.tap("toggle") }
                 button("forward.fill", "Next", 13) { model.tap("next") }
+                button(mode.symbol, mode.label, 13) { model.tapRepeat() }
+                    .foregroundStyle(mode == .off ? AnyShapeStyle(.secondary) : AnyShapeStyle(.tint))
+                    .help(mode.label)
             }
         }
     }
     private func button(_ symbol: String, _ label: String, _ size: CGFloat, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.system(size: size)).contentTransition(.symbolEffect(.replace)).frame(width: 34, height: 34).contentShape(.circle)
+            Image(systemName: symbol).font(.system(size: size)).contentTransition(.symbolEffect(.replace)).frame(width: 31, height: 34).contentShape(.circle)
         }
         .buttonStyle(Soft(shape: .circle, resting: 0))
         .accessibilityLabel(label)

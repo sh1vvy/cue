@@ -2,7 +2,7 @@ import Foundation
 
 /// What a typed request means, worked out instantly on this Mac. Gemini only gets what this can't settle.
 struct Request {
-    enum Control: Equatable { case play, pause, next, previous, shuffle(Bool) }
+    enum Control: Equatable { case play, pause, next, previous, shuffle(Bool), `repeat`(Repeat) }
     var text: String
     var control: Control?
     var query = ""
@@ -22,6 +22,10 @@ struct Request {
         "next": .next, "skip": .next, "next song": .next, "skip this": .next, "skip song": .next, "next track": .next, "skip this song": .next,
         "previous": .previous, "back": .previous, "go back": .previous, "last song": .previous, "previous song": .previous,
         "shuffle": .shuffle(true), "shuffle on": .shuffle(true), "shuffle off": .shuffle(false),
+        "repeat": .repeat(.one), "repeat this": .repeat(.one), "repeat song": .repeat(.one), "repeat this song": .repeat(.one), "repeat one": .repeat(.one),
+        "loop": .repeat(.one), "loop this": .repeat(.one), "loop song": .repeat(.one), "loop this song": .repeat(.one), "on repeat": .repeat(.one),
+        "repeat all": .repeat(.all), "repeat on": .repeat(.all), "loop all": .repeat(.all),
+        "repeat off": .repeat(.off), "loop off": .repeat(.off), "stop repeat": .repeat(.off), "stop repeating": .repeat(.off), "stop looping": .repeat(.off),
     ]
     static let genres: Set<String> = [
         "pop", "rock", "rap", "hip hop", "hiphop", "jazz", "blues", "lofi", "lo fi", "classical", "country", "metal", "indie", "electronic", "edm", "house",

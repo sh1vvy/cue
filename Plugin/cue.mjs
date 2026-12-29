@@ -162,6 +162,13 @@ const load = (ids) => Promise.all(ids.map(async (id) => {
 	if (item) redux.actions["content/LOAD_SINGLE_MEDIA_ITEM_SUCCESS"]({ mediaItem: { item, type: "track" } });
 }));
 
+const { RepeatMode } = redux;
+const repeat = {
+	modes: { off: RepeatMode.Off, all: RepeatMode.All, one: RepeatMode.One },
+	get name() { return Object.keys(this.modes).find((k) => this.modes[k] === PlayState.repeatMode) ?? "off"; },
+	set(name) { if (Object.hasOwn(this.modes, name) && name !== this.name) PlayState.setRepeatMode(this.modes[name]); },
+};
+
 let session = 0; // a newer request cancels whatever an older one was still adding
 
 async function start(ids, { context = { type: "UNKNOWN" }, shuffle = false } = {}) {
@@ -174,6 +181,7 @@ async function start(ids, { context = { type: "UNKNOWN" }, shuffle = false } = {
 	await load(ids.slice(0, 1));
 	if (mine !== session) return mine;
 	if (PlayState.shuffle) PlayState.setShuffle(false);
+	if (repeat.name === "one") repeat.set("off"); // it was meant for the song before
 	redux.actions["playQueue/ADD_NOW"]({ context, mediaItemIds: ids, fromIndex: 0, overwritePlayQueue: true });
 	PlayState.play();
 	soon(() => mine === session && load(ids.slice(1))); // the rest can follow once sound is on its way
@@ -232,6 +240,7 @@ const ops = {
 			case "next": return PlayState.next();
 			case "previous": return PlayState.previous();
 			case "shuffle": return PlayState.setShuffle(!!value, true);
+			case "repeat": return repeat.set(value);
 			case "seek": return PlayState.seek(value);
 		}
 	},
@@ -248,7 +257,7 @@ async function now() {
 	const stored = state().content.mediaItems[id]?.item;
 	const t = stored ?? (await api(`tracks/${id}`).catch(() => null));
 	if (!t) return null;
-	return { ...shape.track(t), art: cover(t.album?.cover, 320), album: t.album?.title ?? "", duration: t.duration ?? 0, position: PlayState.currentTime || PlayState.playTime || 0, playing: PlayState.playing };
+	return { ...shape.track(t), art: cover(t.album?.cover, 320), album: t.album?.title ?? "", duration: t.duration ?? 0, position: PlayState.currentTime || PlayState.playTime || 0, playing: PlayState.playing, repeat: repeat.name };
 }
 let pushing = false;
 const push = () => {
@@ -258,6 +267,13 @@ const push = () => {
 };
 for (const type of ["playbackControls/SET_PLAYBACK_STATE", "playbackControls/MEDIA_PRODUCT_TRANSITION", "playbackControls/PLAY", "playbackControls/PAUSE", "playbackControls/SEEK"])
 	redux.intercept(type, unloads, () => { push(); });
+// Changes made through Luna don't reach intercept(), so this watches the setting itself. TIDAL's own button is covered too.
+let lastRepeat = PlayState.repeatMode;
+unloads.add(redux.store.subscribe(() => {
+	if (PlayState.repeatMode === lastRepeat) return;
+	lastRepeat = PlayState.repeatMode;
+	push();
+}));
 // #endregion
 
 // #region Connection to the Cue app

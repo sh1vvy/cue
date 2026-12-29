@@ -184,6 +184,7 @@ final class Model: ObservableObject {
         case .next: .control("Next Song", "forward.fill")
         case .previous: .control("Previous Song", "backward.fill")
         case .shuffle(let on): .control(on ? "Shuffle On" : "Shuffle Off", "shuffle")
+        case .repeat(let mode): .control(mode.label, mode.symbol)
         }
     }
 
@@ -258,6 +259,7 @@ final class Model: ObservableObject {
             case .next: try await control("next")
             case .previous: try await control("previous")
             case .shuffle(let on): try await bridge.send("control", ["action": "shuffle", "value": on])
+            case .repeat(let mode): try await bridge.send("control", ["action": "repeat", "value": mode.rawValue])
             }
             return
         }
@@ -364,6 +366,13 @@ final class Model: ObservableObject {
     func tap(_ action: String) {
         closing?.cancel()
         Task { try? await control(action) }
+    }
+
+    func tapRepeat() {
+        closing?.cancel()
+        let mode = (now?.repeat ?? .off).next
+        now?.repeat = mode // shows at once, TIDAL confirms right after
+        Task { try? await bridge.send("control", ["action": "repeat", "value": mode.rawValue]) }
     }
 
     private func nowChanged(_ n: NowPlaying?) {

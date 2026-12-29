@@ -20,6 +20,15 @@ struct NowPlaying: Codable, Equatable {
     var id: String, title: String, subtitle: String
     var art: String?
     var playing: Bool
+    var `repeat`: Repeat?
+}
+
+enum Repeat: String, Codable {
+    case off, all, one
+    /// The order TIDAL's own button uses
+    var next: Repeat { switch self { case .off: .all; case .all: .one; case .one: .off } }
+    var label: String { switch self { case .off: "Repeat Off"; case .all: "Repeat All"; case .one: "Repeat This Song" } }
+    var symbol: String { self == .one ? "repeat.1" : "repeat" }
 }
 
 struct Song: Codable { var title: String; var artist: String }

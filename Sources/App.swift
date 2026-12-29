@@ -64,6 +64,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 switch parts[0] {
                 case "show": self.show()
                 case "hide": self.hide()
+                case "peek": self.panel.becomesKeyOnlyIfNeeded = true; self.model.opened(); self.panel.orderFrontRegardless() // never takes the keyboard
+                case "click":
+                    let p = arg.split(separator: " ").compactMap { Double($0) }, h = self.panel.frame.height
+                    for t in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+                        if let e = NSEvent.mouseEvent(with: t, location: NSPoint(x: p[0], y: h - p[1]), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: self.panel.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1) { self.panel.sendEvent(e) }
+                    }
                 case "type": self.model.text = arg
                 case "enter": self.model.submit(queue: arg == "queue")
                 case "down": self.model.move(1)
